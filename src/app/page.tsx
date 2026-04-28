@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 export default function Home() {
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isFetching, isError, error,refetch } = useQuery({
     queryKey: ["test"],
     queryFn: getDummyData
   });
@@ -10,14 +10,23 @@ export default function Home() {
   return (
     <main className="flex min-h-full flex-col items-center justify-center gap-4 p-8">
       <h1 className="text-2xl font-semibold">TanStack Query playground</h1>
-      <button className="bg-gray-500 text-white p-2 rounded-md cursor-pointer">Fetch data</button>
+      <button className="bg-gray-500 text-white p-2 rounded-md cursor-pointer" onClick={()=>refetch()}>Fetch data</button>
       {isLoading && <p>Loading...</p>}
-      {data && <p>{JSON.stringify(data,null,4)}</p>}
+      {isFetching && <p>Fetching...</p>}
+      {data && (
+        <pre className="max-w-3xl w-full overflow-x-auto rounded-md bg-zinc-100 p-4 text-left text-sm font-mono whitespace-pre-wrap dark:bg-zinc-900">
+          {JSON.stringify(data, null, 2)}
+        </pre>
+      )}
+
     </main>
   );
 }
 
 const getDummyData = async () => {
+  await new Promise(resolve => setTimeout(resolve, 2000))
   const res = await fetch('https://jsonplaceholder.typicode.com/posts')
-  return await res.json()
+  let data = await res.json()
+  data={...data.slice(0,5)}
+  return data
 }
